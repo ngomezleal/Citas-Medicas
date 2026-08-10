@@ -10,6 +10,8 @@
         [DayOfWeek.Thursday] = "Jueves",
         [DayOfWeek.Friday] = "Viernes"
     };
+    var selectedDateLabel = Model.SelectedDate.ToDateTime(TimeOnly.MinValue)
+        .ToString("dddd, d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-CO"));
 }
 
 <div class="row">
@@ -59,8 +61,10 @@
                     <input id="patientName" name="PatientName" class="form-control" maxlength="200" required />
                 </div>
                 <div class="mb-3">
-                    <label for="doctorAvailabilityId" class="form-label">Horario disponible</label>
+                    <label for="doctorAvailabilityId" class="form-label">Turno a reservar</label>
+                    <p id="selected-date" class="form-text mb-2">Fecha seleccionada: @selectedDateLabel</p>
                     <select id="doctorAvailabilityId" name="DoctorAvailabilityId" class="form-select" required>
+                        <option value="" selected>Selecciona un horario</option>
                         @foreach (var availability in Model.Availabilities)
                         {
                             <option value="@availability.Id">@dayNames[availability.DayOfWeek] @availability.StartTime.ToString("HH:mm") - @availability.EndTime.ToString("HH:mm")</option>
