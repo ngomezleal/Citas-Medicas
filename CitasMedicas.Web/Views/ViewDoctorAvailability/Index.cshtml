@@ -21,7 +21,10 @@
 
         @if (TempData["BookingSuccess"] is string bookingSuccess)
         {
-            <div class="alert alert-success" role="alert">@bookingSuccess</div>
+            <section class="alert alert-success border-success border-2 shadow-sm mb-4" role="status" aria-live="polite">
+                <h2 class="h4 alert-heading">¡Tu cita fue reservada!</h2>
+                <p class="mb-0">@bookingSuccess</p>
+            </section>
         }
 
         @if (TempData["BookingError"] is string bookingError)
@@ -71,7 +74,7 @@
                         }
                     </select>
                 </div>
-                <button type="submit" class="btn btn-primary align-self-start">Confirmar reserva</button>
+                <button type="submit" class="btn btn-primary align-self-start">Reservar cita</button>
             </form>
         }
 
