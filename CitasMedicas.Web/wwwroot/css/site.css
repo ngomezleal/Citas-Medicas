@@ -21,6 +21,10 @@ body {
   margin-bottom: 60px;
 }
 
+.home-intro {
+  max-width: 42rem;
+}
+
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
