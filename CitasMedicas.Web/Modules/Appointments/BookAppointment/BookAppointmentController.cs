@@ -42,5 +42,5 @@ public class BookAppointmentController(BookAppointmentService bookAppointmentSer
     }
 
     private RedirectToActionResult RedirectToAvailability(BookAppointmentRequest request) =>
-        RedirectToAction("Index", "ViewDoctorAvailability", new { doctorId = request.DoctorId, date = request.Date });
+        RedirectToAction("Index", "ViewDoctorAvailability", new { doctorId = request.DoctorId, specialtyId = request.SpecialtyId, date = request.Date });
 }
