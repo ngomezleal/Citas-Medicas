@@ -39,6 +39,10 @@
 
         <form id="availability-form" method="get" class="row g-3 mb-4">
             <input type="hidden" name="doctorId" value="@Model.DoctorId" />
+            @if (Model.SpecialtyId.HasValue)
+            {
+                <input type="hidden" name="specialtyId" value="@Model.SpecialtyId" />
+            }
             <div class="col-sm-5">
                 <label for="date" class="form-label">Fecha de la cita</label>
                 <input id="date" name="date" type="date" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" class="form-control" aria-describedby="date-help date-error" required />
@@ -59,6 +63,10 @@
             <form asp-controller="BookAppointment" asp-action="Create" method="post" class="card card-body">
                 <input type="hidden" name="DoctorId" value="@Model.DoctorId" />
                 <input type="hidden" name="Date" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+                @if (Model.SpecialtyId.HasValue)
+                {
+                    <input type="hidden" name="SpecialtyId" value="@Model.SpecialtyId" />
+                }
                 <div class="mb-3">
                     <label for="patientName" class="form-label">Nombre del paciente</label>
                     <input id="patientName" name="PatientName" class="form-control" maxlength="200" required />
@@ -78,7 +86,7 @@
             </form>
         }
 
-        <a asp-controller="SearchDoctorsBySpecialty" asp-action="Index" class="btn btn-outline-secondary mt-3">Volver a la búsqueda</a>
+        <a asp-controller="SearchDoctorsBySpecialty" asp-action="Index" asp-route-specialtyId="@Model.SpecialtyId" class="btn btn-outline-secondary mt-3">Volver a la búsqueda</a>
     </div>
 </div>
 
