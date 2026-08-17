@@ -12,6 +12,10 @@
     };
     var selectedDateLabel = Model.SelectedDate.ToDateTime(TimeOnly.MinValue)
         .ToString("dddd, d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-CO"));
+    var bookingPatientName = TempData["BookingPatientName"] as string;
+    var bookingScheduleId = TempData["BookingScheduleId"] as int?;
+    var bookingError = TempData["BookingError"] as string;
+    var bookingErrorField = TempData["BookingErrorField"] as string;
 }
 
 <div class="row">
@@ -27,9 +31,9 @@
             </section>
         }
 
-        @if (TempData["BookingError"] is string bookingError)
+        @if (bookingError is not null)
         {
-            <div class="alert alert-danger" role="alert">@bookingError</div>
+            <div class="alert alert-danger" role="alert" aria-live="assertive">@bookingError</div>
         }
 
         @if (TempData["DateWarning"] is string dateWarning)
@@ -61,18 +65,26 @@
                 <input type="hidden" name="Date" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
                 <div class="mb-3">
                     <label for="patientName" class="form-label">Nombre del paciente</label>
-                    <input id="patientName" name="PatientName" class="form-control" maxlength="200" required />
+                    <input id="patientName" name="PatientName" value="@bookingPatientName" class="form-control @(bookingErrorField == "PatientName" ? "is-invalid" : null)" maxlength="200" required aria-describedby="@(bookingErrorField == "PatientName" ? "patientName-error" : null)" />
+                    @if (bookingErrorField == "PatientName")
+                    {
+                        <div id="patientName-error" class="invalid-feedback" role="alert">@bookingError</div>
+                    }
                 </div>
                 <div class="mb-3">
                     <label for="doctorAvailabilityId" class="form-label">Turno a reservar</label>
                     <p id="selected-date" class="form-text mb-2">Fecha seleccionada: @selectedDateLabel</p>
-                    <select id="doctorAvailabilityId" name="DoctorAvailabilityId" class="form-select" required>
-                        <option value="" selected>Selecciona un horario</option>
+                    <select id="doctorAvailabilityId" name="DoctorAvailabilityId" class="form-select @(bookingErrorField == "DoctorAvailabilityId" ? "is-invalid" : null)" required aria-describedby="@(bookingErrorField == "DoctorAvailabilityId" ? "doctorAvailabilityId-error" : null)">
+                        <option value="" selected="@(bookingScheduleId is null)">Selecciona un horario</option>
                         @foreach (var availability in Model.Availabilities)
                         {
-                            <option value="@availability.Id">@dayNames[availability.DayOfWeek] @availability.StartTime.ToString("HH:mm") - @availability.EndTime.ToString("HH:mm")</option>
+                            <option value="@availability.Id" selected="@(bookingScheduleId == availability.Id)">@dayNames[availability.DayOfWeek] @availability.StartTime.ToString("HH:mm") - @availability.EndTime.ToString("HH:mm")</option>
                         }
                     </select>
+                    @if (bookingErrorField == "DoctorAvailabilityId")
+                    {
+                        <div id="doctorAvailabilityId-error" class="invalid-feedback" role="alert">@bookingError</div>
+                    }
                 </div>
                 <button type="submit" class="btn btn-primary align-self-start">Reservar cita</button>
             </form>

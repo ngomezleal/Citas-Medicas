@@ -11,7 +11,7 @@ public class BookAppointmentController(BookAppointmentService bookAppointmentSer
     {
         if (!ModelState.IsValid)
         {
-            TempData["BookingError"] = "Complete los datos de la reserva correctamente.";
+            StoreInvalidRequest(request);
             return RedirectToAvailability(request);
         }
 
@@ -29,12 +29,13 @@ public class BookAppointmentController(BookAppointmentService bookAppointmentSer
         }
         else
         {
-            TempData["BookingError"] = response.Result switch
+            StoreSubmittedValues(request);
+            (TempData["BookingError"], TempData["BookingErrorField"]) = response.Result switch
             {
-                BookAppointmentResult.InvalidPatientName => "El nombre del paciente es obligatorio.",
-                BookAppointmentResult.InvalidDate => "Solo se pueden reservar citas de lunes a viernes.",
-                BookAppointmentResult.ScheduleAlreadyBooked => "El horario seleccionado ya fue reservado.",
-                _ => "El horario seleccionado no está disponible."
+                BookAppointmentResult.InvalidPatientName => ("Corrige el nombre del paciente para continuar.", "PatientName"),
+                BookAppointmentResult.InvalidDate => ("Solo se pueden reservar citas de lunes a viernes.", "Date"),
+                BookAppointmentResult.ScheduleAlreadyBooked => ("El horario seleccionado acaba de ser reservado por otra persona. Elige otro horario.", "DoctorAvailabilityId"),
+                _ => ("El horario seleccionado ya no está disponible. Elige otro horario.", "DoctorAvailabilityId")
             };
         }
 
@@ -43,4 +44,32 @@ public class BookAppointmentController(BookAppointmentService bookAppointmentSer
 
     private RedirectToActionResult RedirectToAvailability(BookAppointmentRequest request) =>
         RedirectToAction("Index", "ViewDoctorAvailability", new { doctorId = request.DoctorId, date = request.Date });
+
+    private void StoreInvalidRequest(BookAppointmentRequest request)
+    {
+        var field = ModelState.ContainsKey(nameof(request.PatientName))
+            ? nameof(request.PatientName)
+            : nameof(request.DoctorAvailabilityId);
+        var message = ModelState[field]?.Errors.FirstOrDefault()?.ErrorMessage;
+
+        TempData["BookingError"] = string.IsNullOrWhiteSpace(message)
+            ? "Completa los datos de la reserva correctamente."
+            : message;
+        TempData["BookingErrorField"] = field;
+
+        StoreSubmittedValues(request, preservePatientName: field != nameof(request.PatientName));
+    }
+
+    private void StoreSubmittedValues(BookAppointmentRequest request, bool preservePatientName = true)
+    {
+        if (preservePatientName && !string.IsNullOrWhiteSpace(request.PatientName))
+        {
+            TempData["BookingPatientName"] = request.PatientName.Trim();
+        }
+
+        if (request.DoctorAvailabilityId > 0)
+        {
+            TempData["BookingScheduleId"] = request.DoctorAvailabilityId;
+        }
+    }
 }
